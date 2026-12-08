@@ -13,6 +13,7 @@ export default async function NovaViagemPage() {
     supabase.from("verifications").select("kind, status, vehicle_id").eq("user_id", user.id).eq("status", "verified"),
     supabase.from("vehicles").select("id, brand, model, color, seats").eq("owner_id", user.id),
   ]);
+  const { data: pix } = await supabase.from("profiles").select("pix_key").eq("id", user.id).single();
   const ok = (k: string) => (vers ?? []).some((v) => v.kind === k);
   const verifiedVehicles = (vehicles ?? []).filter((v) => (vers ?? []).some((x) => x.kind === "vehicle" && x.vehicle_id === v.id));
 
@@ -41,12 +42,15 @@ export default async function NovaViagemPage() {
           </ul>
         </section>
       ) : (
+        <>
+        {!pix?.pix_key && <p role="status" className="card text-sm">Cadastre sua <Link className="underline" href="/conta/perfil">chave Pix</Link> para receber o repasse quando concluir a viagem.</p>}
         <PublishForm
           routes={(routes ?? []).map((r) => ({ id: r.id, label: routeLabel(r) }))}
           vehicles={verifiedVehicles.map((v) => ({ id: v.id, label: `${v.brand} ${v.model} ${v.color}`, seats: v.seats }))}
           canWomenOnly={profile.gender === "feminino"}
           minDeparture={minLocalInput()}
         />
+        </>
       )}
     </div>
   );

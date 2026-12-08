@@ -8,6 +8,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     ["/admin/verificacoes", "Verificações"],
     ["/admin/rotas", "Rotas"],
     ["/admin/convites", "Convites"],
+    ["/admin/pagamentos", "Pagamentos"],
     ["/admin/denuncias", "Denúncias"],
   ] as const;
   return (

@@ -9,6 +9,10 @@ import { Flash } from "@/components/Flash";
 import { CopyButton } from "@/components/CopyButton";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { cancelBooking, payBooking, setConsent, simulatePayment } from "@/lib/bookings/actions";
+import { SafetyPanel } from "@/components/SafetyPanel";
+import { RatingForm } from "@/components/RatingForm";
+import { ReportBlock } from "@/components/ReportBlock";
+import { tripErrorMessage } from "@/lib/domain/trip-errors";
 
 export const metadata = { title: "Reserva" };
 export const dynamic = "force-dynamic";
@@ -17,7 +21,7 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
   const { id } = await params;
   const sp = await searchParams;
   if (!isUuid(id)) notFound();
-  const { supabase } = await requireMember(`/conta/reservas/${id}`);
+  const { supabase, user, profile } = await requireMember(`/conta/reservas/${id}`);
   const { data: b } = await supabase.from("my_bookings").select("*").eq("id", id).maybeSingle();
   if (!b) notFound();
 
@@ -28,6 +32,11 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
   const active = ["requested", "approved", "confirmed"].includes(b.status) && new Date(b.departs_at) > new Date();
   const preview = active && b.status === "confirmed" ? (await supabase.rpc("refund_preview", { p_booking: id })).data as { percent: number; refund_cents: number } | null : null;
   const phone = b.status === "confirmed" && b.passenger_contact_consent && b.driver_contact_consent ? (await supabase.rpc("get_contact_phone", { p_booking: id })).data as string | null : null;
+  const onTrip = ["confirmed", "boarded"].includes(b.status);
+  const plate = onTrip ? (await supabase.rpc("vehicle_plate_for_booking", { p_booking: id })).data as string | null : null;
+  const contacts = onTrip ? ((await supabase.from("emergency_contacts").select("id, name, phone").eq("user_id", user.id)).data ?? []) : [];
+  const rated = b.status === "completed" ? !!(await supabase.from("ratings").select("id").eq("booking_id", id).eq("rater_id", user.id).maybeSingle()).data : true;
+  const canReport = ["confirmed", "boarded", "completed", "no_show", "cancelled_by_driver"].includes(b.status);
   const showPix = b.status === "approved" && pay?.status === "pending" && pay.pix_payload;
   const qr = showPix ? await QRCode.toDataURL(pay!.pix_payload!, { margin: 1, width: 240 }) : null;
   const fakeProvider = (process.env.PAYMENT_PROVIDER ?? "fake") === "fake";
@@ -35,7 +44,7 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
 
   return (
     <div className="space-y-5 pt-2">
-      <Flash ok={sp.ok ? "Atualizado." : undefined} error={typeof sp.erro === "string" ? bookingErrorMessage(sp.erro) : undefined} />
+      <Flash ok={sp.ok === "avaliado" ? "Avaliação enviada. Obrigado!" : sp.ok === "denunciado" ? "Denúncia enviada à nossa equipe." : sp.ok === "bloqueado" ? "Usuário bloqueado." : sp.ok ? "Atualizado." : undefined} error={typeof sp.erro === "string" ? (tripErrorMessage(sp.erro) !== tripErrorMessage("x") ? tripErrorMessage(sp.erro) : bookingErrorMessage(sp.erro)) : undefined} />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold">{b.origin} → {b.destination}</h1>
         <p>{formatTripWhen(b.departs_at)} · motorista {b.driver_first_name}</p>
@@ -46,6 +55,7 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
         <p>{b.seats} vaga(s) × {formatBRL(b.price_cents)} = <strong>{formatBRL(b.total_cents)}</strong></p>
         {b.status === "requested" && b.expires_at && <p className="text-muted">O motorista tem até {when(b.expires_at)} para responder. Você só paga se for aprovado.</p>}
         {b.meeting_point && <p><strong>Ponto de encontro:</strong> {b.meeting_point}</p>}
+        {plate && <p><strong>Placa do carro:</strong> <span className="font-mono">{plate}</span></p>}
       </section>
 
       {b.status === "approved" && (
@@ -82,6 +92,10 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
         </section>
       )}
 
+      {onTrip && <SafetyPanel tripId={b.trip_id} contacts={contacts} userName={profile.display_name} trackable={b.status === "boarded"} origin={b.origin} destination={b.destination} departsAt={b.departs_at} />}
+      {b.status === "boarded" && <p className="card text-sm">Viagem em andamento. Quando o motorista concluir, você poderá avaliar.</p>}
+      {!rated && <RatingForm bookingId={id} backTo={`/conta/reservas/${id}`} who={b.driver_first_name ?? "o motorista"} />}
+
       {pay && (pay.refund_due_cents > 0 || pay.refunded_cents > 0) && (
         <section className="card text-sm" aria-label="Devolução">
           <p>Devolução: {formatBRL(pay.refunded_cents)} concluída{pay.refund_due_cents > 0 ? `, ${formatBRL(pay.refund_due_cents)} em processamento` : ""}.</p>
@@ -99,6 +113,8 @@ export default async function ReservaPage({ params, searchParams }: PageProps<"/
           <ConfirmSubmit message="Cancelar esta reserva?">Cancelar reserva</ConfirmSubmit>
         </form>
       )}
+
+      {canReport && <ReportBlock bookingId={id} backTo={`/conta/reservas/${id}`} who={b.driver_first_name ?? "o motorista"} />}
 
       <section aria-labelledby="hist" className="space-y-2">
         <h2 id="hist" className="text-sm font-semibold uppercase tracking-wide text-muted">Histórico</h2>

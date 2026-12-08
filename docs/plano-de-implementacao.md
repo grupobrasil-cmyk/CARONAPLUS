@@ -50,3 +50,17 @@ Notas da etapa 1:
 - [x] Ponto de encontro só após aprovação (RLS + visões `my_bookings`/`driver_booking_requests` sem telefone nem sobrenome)
 - Testes: +~70 verificações de banco (aprovação, vagas, pagamento, idempotência, reembolsos 100/50/0, cancelamento do motorista, expiração, pagamento tardio, privacidade), unitários dos provedores (Asaas com `fetch` simulado), e2e de webhook e cron.
 - Fora do escopo (etapa 5): embarque, conclusão, liberação ao motorista (inclui a parte retida em cancelamentos tardios), avaliação, SOS.
+
+## Etapa 5 — entregas (+ identidade visual carona+)
+- [x] Marca carona+ aplicada (cores, Nunito, logo, ícones, manifest, modo escuro) — ver `docs/identidade-visual.md`
+- [x] Motorista: **Iniciar viagem** (a partir de 60 min antes; encerra solicitações sem pagamento), **Embarcou**, **Não compareceu** (só 15 min após a saída), **Concluir** (exige desfecho de todos os confirmados)
+- [x] Liberação: ao concluir, pagamento dos que embarcaram vira `released` com repasse = valor − taxa (`payout_cents`); parte retida de cancelamento tardio vai ao motorista que cumpriu a viagem (taxa proporcional)
+- [x] **Falta não paga o motorista automaticamente**: dinheiro fica retido e vai para `/admin/pagamentos` (liberar ao motorista ou devolver). Viagem não encerrada em 24 h segue o mesmo caminho (cron)
+- [x] Repasse Pix ao motorista (`PaymentProvider.transfer`) em duas fases (claim → transfer → mark) para não pagar em dobro; exige chave Pix no perfil (privada)
+- [x] Avaliação mútua (1–5 + comentário) após viagem concluída; notas aparecem na página pública
+- [x] SOS: confirma, registra localização (se o GPS permitir), mostra **Ligar 190**, e prepara mensagens/ligações para os contatos de emergência com rota, carro, placa e localização; acionamentos aparecem para o admin (24 h)
+- [x] Compartilhar viagem: link temporário (12 h, máx. 24 h) `/acompanhar/[token]` com motorista, carro, placa e última localização (atualiza a cada 15 s), sem telefone; localização do usuário enviada a cada ≥30 s se ele ativar
+- [x] Denúncia (motivo + detalhes, máx. 5/dia) e bloqueio a partir da reserva; bloqueados não conseguem reservar entre si; lista/desbloqueio em `/conta/seguranca`
+- [x] Contatos de emergência (até 5, telefone validado); placa do carro só para quem tem reserva confirmada
+- [x] Cron também: sinaliza viagens não encerradas, apaga localização > 7 dias, processa repasses
+- Testes: +~50 verificações de banco, unitários (SOS, repasse Asaas simulado) e e2e (acompanhamento, marca, áreas privadas).

@@ -12,6 +12,8 @@ export interface PaymentProvider {
   createPixCharge(input: { bookingId: string; amountCents: number; description: string; dueDate: string; payerName: string }): Promise<PixCharge>;
   /** Devolve (parcial ou total) ao pagador. */
   refund(input: { providerRef: string; amountCents: number }): Promise<void>;
+  /** Repasse Pix ao motorista (valor já sem taxa). Retorna a referência da transferência. */
+  transfer(input: { pixKey: string; pixKeyType: "cpf" | "cnpj" | "email" | "phone" | "random"; amountCents: number; reference: string }): Promise<{ transferRef: string }>;
   /** Valida a autenticidade e interpreta o webhook. Lança Error('unauthorized') se inválido. */
   parseWebhook(headers: Headers, rawBody: string): WebhookEvent;
 }

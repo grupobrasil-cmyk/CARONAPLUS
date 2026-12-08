@@ -40,6 +40,7 @@ export default async function ContaPage({ searchParams }: PageProps<"/conta">) {
       <nav className="grid gap-3" aria-label="Minha conta">
         <Link href="/conta/perfil" className="btn">Meu perfil</Link>
         <Link href="/conta/veiculos" className="btn">Meus veículos</Link>
+        <Link href="/conta/seguranca" className="btn">Segurança e contatos de emergência</Link>
         <Link href="/viagens/nova" className="btn">Oferecer carona</Link>
         <Link href="/conta/viagens" className="btn">Minhas viagens</Link>
         <Link href="/conta/reservas" className="btn">Minhas reservas</Link>

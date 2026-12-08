@@ -46,3 +46,14 @@ Possível inclusão de transportadores profissionais, sujeita a análise de auto
 - **Agendamento do cron** (`/api/cron/maintenance`): Vercel Cron, Supabase pg_cron+Edge Function ou serviço externo. Sem ele, solicitações vencidas só expiram quando alguém tenta agir sobre elas e devoluções falhas não são repetidas.
 - Cancelamento por falta/atraso do motorista, disputas e estornos fora da política: sem fluxo no MVP (tratamento manual pelo admin).
 - Taxa da plataforma: `fee_bps` (hoje 0). É congelada na criação do pagamento.
+
+## Etapa 5 — pendências e limites conhecidos
+
+- **SOS não envia nada sozinho.** Não há canal automático configurado (SMS/WhatsApp oficial ficam para depois, com adesão). O SOS registra e alerta o admin no painel, abre **ligação 190** e deixa mensagens/ligações **prontas para o usuário tocar** (WhatsApp/telefone). Sem internet ou sem GPS o 190 continua disponível, mas o registro no servidor não ocorre.
+- **Ninguém monitora o painel em tempo real.** Definir quem atende SOS/denúncias no piloto e em que horário (processo humano) — hoje é só uma lista no admin.
+- **Localização**: só enquanto a tela está aberta (PWA no navegador não rastreia em segundo plano de forma confiável, sobretudo no iPhone). Retenção 7 dias (configurável). Avaliar política LGPD formal.
+- **Política de falta (no-show)**: decidimos revisão humana em vez de reter/pagar automático. **[Decidir]** regra final (ex.: motorista recebe X%, passageiro tem direito de contestar).
+- **Repasse ao motorista**: `AsaasSandboxProvider.transfer` escrito pela documentação, **não exercitado**. Se um repasse ficar em `processing` (queda entre transferir e registrar), **conferir no provedor antes de reprocessar**. Chave Pix do motorista é digitada sem validação de titularidade (**[BLOQUEIA produção]** — exigir que o CPF da chave bata com o do motorista verificado).
+- **Avaliações**: sem moderação de comentários nem janela de tempo; nota média simples.
+- **Link de acompanhamento**: quem tiver o link vê o carro, a placa e a localização até expirar. Orientar o usuário a enviar só a contatos de confiança.
+- Recuperação de conta/telefone trocado, e disputa de cobrança, não têm fluxo no MVP.

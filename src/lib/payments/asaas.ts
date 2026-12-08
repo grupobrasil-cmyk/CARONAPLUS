@@ -40,6 +40,14 @@ export class AsaasSandboxProvider implements PaymentProvider {
     await this.call("POST", `/payments/${i.providerRef}/refund`, { value: i.amountCents / 100 });
   }
 
+  async transfer(i: Parameters<PaymentProvider["transfer"]>[0]) {
+    const types = { cpf: "CPF", cnpj: "CNPJ", email: "EMAIL", phone: "PHONE", random: "EVP" } as const;
+    const r = await this.call<{ id: string }>("POST", "/transfers", {
+      value: i.amountCents / 100, pixAddressKey: i.pixKey, pixAddressKeyType: types[i.pixKeyType], description: "Repasse carona+", externalReference: i.reference,
+    });
+    return { transferRef: r.id };
+  }
+
   parseWebhook(headers: Headers, rawBody: string): WebhookEvent {
     if (!safeEqual(headers.get("asaas-access-token"), this.cfg.webhookToken)) throw new UnauthorizedWebhook();
     const body = JSON.parse(rawBody) as { event?: string; payment?: { id?: string } };

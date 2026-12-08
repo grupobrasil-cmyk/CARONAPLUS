@@ -1,8 +1,8 @@
-# Caronas Tocantins
+# carona+ — Na mesma direção
 
 PWA de caronas intermunicipais (Itacajá/Porto Nacional ↔ Palmas) com divisão de custos, verificação de motoristas e foco em segurança. Piloto fechado, por convite.
 
-Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · Supabase (Auth, Postgres + RLS, Storage) · Pix via Asaas (sandbox, etapa 4).
+Marca: carona+ (ver docs/identidade-visual.md). Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · Supabase (Auth, Postgres + RLS, Storage) · Pix via Asaas (sandbox, etapa 4).
 
 ## Rodar
 ```bash

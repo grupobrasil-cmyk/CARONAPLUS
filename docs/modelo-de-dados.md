@@ -24,6 +24,10 @@ Fonte da verdade: `supabase/migrations/*.sql`. Valores em **centavos**; `is_demo
 Funções (security definer): `driver_decide_booking`, `cancel_booking`, `cancel_trip`, `refund_preview`, `set_contact_consent`, `get_contact_phone` (usuário); `create_payment_record`, `confirm_payment`, `mark_refunded`, `expire_stale_bookings` (**só service_role**). Parâmetros em `platform_settings` (`request_ttl_hours`, `min_hours_before_departure`, `payment_ttl_hours`, `refund_policy`, `driver_cancel_refund_percent`, `fee_bps`).
 Visões: `my_bookings` (passageiro; ponto de encontro só após aprovação) e `driver_booking_requests` (motorista; só primeiro nome). `payments` só é legível pelo passageiro pagador e pelo admin.
 
+## Etapa 5 — funções
+Usuário: `start_trip`, `mark_boarded`, `mark_no_show`, `complete_trip`, `trigger_sos`, `vehicle_plate_for_booking`, `report_user`, `block_user`; público: `trip_share_view(token)`. Admin: `admin_resolve_payment`. Serviço: `claim_payout`, `mark_payout`, `flag_stale_trips`, `purge_old_tracking`.
+Colunas novas: `profiles.pix_key(_type)` (privada), `trips.started_at/completed_at`, `bookings.boarded_at`, `payments.needs_review/review_reason/payout_cents/payout_status/payout_ref`. Parâmetros: `start_window_minutes`, `no_show_wait_minutes`, `stale_trip_hours`, `tracking_retention_days`.
+
 ## Views públicas
 `public_trips` (anon): origem, destino, data/hora, valor, vagas atuais, selos, primeiro nome do motorista, marca/modelo/cor do carro, nota e nº de viagens. **Nunca** telefone, documentos, placa, ponto de encontro, sobrenome.
 

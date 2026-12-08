@@ -22,8 +22,8 @@ export default async function Home() {
   return (
     <div className="space-y-6">
       <header className="space-y-2 pt-4">
-        <p className="text-sm font-semibold text-accent">Caronas Tocantins</p>
-        <h1 className="text-3xl font-bold leading-tight">Divida a viagem. Chegue com segurança.</h1>
+        <p className="text-sm font-bold text-accent">Pessoas conectadas. Caminhos compartilhados.</p>
+        <h1 className="text-4xl font-black leading-tight">Na mesma direção.</h1>
         <p className="text-muted">
           Caronas intermunicipais com divisão de custos entre pessoas que já vão viajar. Motoristas verificados, pagamento
           protegido e compartilhamento fácil pelo WhatsApp.

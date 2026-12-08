@@ -11,6 +11,7 @@ export class FakePixProvider implements PaymentProvider {
     return { providerRef: ref, pixPayload: `00020126FAKE-PIX-SANDBOX|${ref}|${(i.amountCents / 100).toFixed(2)}` };
   }
   async refund() { /* sem efeito externo */ }
+  async transfer(i: Parameters<PaymentProvider["transfer"]>[0]) { return { transferRef: `fake_tr_${i.reference}` }; }
 
   parseWebhook(headers: Headers, rawBody: string): WebhookEvent {
     if (!safeEqual(headers.get("x-webhook-token"), this.webhookToken)) throw new UnauthorizedWebhook();

@@ -142,3 +142,27 @@ describe("booking helpers", () => {
     expect(waMeLink("+5563999990000", "oi a")).toBe("https://wa.me/5563999990000?text=oi%20a");
   });
 });
+
+import { ago, buildSosMessage, mapsLink, shareTrackingMessage, waLinkTo } from "./safety";
+describe("safety", () => {
+  const info = { origin: "Itacajá", destination: "Palmas", departs_at: "2026-12-14T09:30:00.000Z", driver_first_name: "Davi", vehicle: "Fiat Argo Prata", plate: "ABC1D23", role: "passenger" as const };
+  it("mensagem de SOS traz rota, carro, placa, motorista e localização", () => {
+    const m = buildSosMessage(info, { lat: -10.2, lng: -48.3 }, "Ana");
+    for (const t of ["Ana acionou", "Itacajá → Palmas", "ABC1D23", "Motorista: Davi", "openstreetmap.org", "190"]) expect(m).toContain(t);
+  });
+  it("sem GPS avisa que a localização não está disponível", () => {
+    expect(buildSosMessage(info, null)).toContain("Localização indisponível");
+    expect(buildSosMessage({ ...info, role: "driver" }, null)).not.toContain("Motorista:");
+  });
+  it("links", () => {
+    expect(mapsLink(-10.2, -48.3)).toContain("mlat=-10.2");
+    expect(waLinkTo("+5563999990000", "a b")).toBe("https://wa.me/5563999990000?text=a%20b");
+    expect(shareTrackingMessage("https://x/a/t", info)).toContain("https://x/a/t");
+  });
+  it("tempo relativo", () => {
+    const now = new Date("2026-12-14T10:00:00Z");
+    expect(ago("2026-12-14T09:59:50Z", now)).toBe("agora há pouco");
+    expect(ago("2026-12-14T09:50:00Z", now)).toBe("há 10 min");
+    expect(ago("2026-12-14T07:00:00Z", now)).toBe("há 3 h");
+  });
+});

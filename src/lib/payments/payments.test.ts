@@ -63,3 +63,19 @@ describe("AsaasSandboxProvider", () => {
     await expect(bad.refund({ providerRef: "x", amountCents: 1 })).rejects.toThrow(/400/);
   });
 });
+
+describe("repasse (transfer)", () => {
+  it("fake devolve referência derivada", async () => {
+    const r = await new FakePixProvider("t").transfer({ pixKey: "a@b.com", pixKeyType: "email", amountCents: 8100, reference: "pay1" });
+    expect(r.transferRef).toBe("fake_tr_pay1");
+  });
+  it("Asaas: transferência Pix em reais com tipo de chave mapeado", async () => {
+    const sent: { url: string; body: unknown }[] = [];
+    const f = (async (u: string, init?: RequestInit) => { sent.push({ url: String(u), body: JSON.parse(String(init?.body)) }); return new Response(JSON.stringify({ id: "tr_9" }), { status: 200 }); }) as unknown as typeof fetch;
+    const p = new AsaasSandboxProvider({ baseUrl: "https://api-sandbox.asaas.com/v3", apiKey: "K", webhookToken: "T", testCpf: "1", fetchImpl: f });
+    const r = await p.transfer({ pixKey: "00000000-0000-4000-8000-000000000000", pixKeyType: "random", amountCents: 8100, reference: "pay1" });
+    expect(r.transferRef).toBe("tr_9");
+    expect(sent[0].url).toContain("/transfers");
+    expect(sent[0].body).toMatchObject({ value: 81, pixAddressKeyType: "EVP", externalReference: "pay1" });
+  });
+});

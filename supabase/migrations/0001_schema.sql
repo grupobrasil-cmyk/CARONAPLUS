@@ -1,4 +1,4 @@
--- Caronas Tocantins — schema inicial (Etapa 1)
+-- carona+ — schema inicial (Etapa 1)
 -- Convenções: PKs uuid; valores em centavos (int); timestamps em timestamptz; is_demo marca dados de demonstração.
 
 create extension if not exists pgcrypto;

@@ -25,7 +25,14 @@ http.createServer((req, res) => {
   if (url.pathname === "/__reset") { state.calls = []; res.writeHead(200, cors); return res.end("ok"); }
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     let raw = ""; req.on("data", (c) => (raw += c));
-    return req.on("end", () => { state.calls.push({ fn: url.pathname.split("/").pop(), args: raw ? JSON.parse(raw) : {} }); res.writeHead(200, { ...cors, "content-type": "application/json" }); res.end(JSON.stringify(url.pathname.endsWith("expire_stale_bookings") ? 3 : "confirmed")); });
+    return req.on("end", () => { state.calls.push({ fn: url.pathname.split("/").pop(), args: raw ? JSON.parse(raw) : {} }); const fn = url.pathname.split("/").pop(); const args = raw ? JSON.parse(raw) : {};
+      let out = "confirmed";
+      if (fn === "expire_stale_bookings") out = 3;
+      if (fn === "flag_stale_trips" || fn === "purge_old_tracking") out = 0;
+      if (fn === "trip_share_view") out = args.p_token === "abcdef0123456789abcdef0123456789" ? {
+        origin: "Itacajá", destination: "Palmas", departs_at: "2099-12-14T09:30:00+00:00", status: "in_progress", shared_by: "Ana", driver_first_name: "Davi",
+        vehicle: "Fiat Argo Prata", plate: "ABC1D23", position: { lat: -10.2, lng: -48.3, at: new Date().toISOString() }, expires_at: "2099-12-15T00:00:00+00:00" } : null;
+      res.writeHead(200, { ...cors, "content-type": "application/json" }); res.end(JSON.stringify(out)); });
   }
   if (url.pathname === "/__set") { state.seats = Number(url.searchParams.get("seats")); res.writeHead(200, cors); return res.end("ok"); }
   const send = (code, body) => { res.writeHead(code, { ...cors, "content-type": "application/json" }); res.end(JSON.stringify(body)); };
