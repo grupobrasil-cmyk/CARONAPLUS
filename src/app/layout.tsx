@@ -35,9 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
           Ir para o conteúdo
         </a>
-        <header className="mx-auto flex w-full max-w-xl items-center justify-between px-4 pt-4">
-          <Link href="/" aria-label="carona+ — página inicial"><Logo size={34} /></Link>
-          <nav aria-label="Principal" className="flex gap-4 text-sm font-bold">
+        <header className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-between gap-x-3 px-4 pt-4">
+          <Link href="/" aria-label="carona+ — página inicial"><Logo size={30} /></Link>
+          <nav aria-label="Principal" className="ml-auto flex gap-4 text-sm font-bold">
             <Link href="/caronas" className="py-3 hover:underline">Caronas</Link>
             <BellLink />
             <Link href="/conta" className="py-3 hover:underline">Minha conta</Link>

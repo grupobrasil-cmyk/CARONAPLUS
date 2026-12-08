@@ -1,20 +1,27 @@
-/** Marca carona+ — símbolo (balão sorridente) + wordmark. O texto herda a cor (navy no claro, creme no escuro). */
+import Image from "next/image";
+
+/**
+ * Marca carona+ (arquivos fornecidos pelo designer, em public/brand). São imagens raster com fundo transparente:
+ * o texto tem versão creme para o modo escuro; olhos e boca do símbolo são vazados (mostram o fundo da página).
+ * Proporções originais: símbolo 271×240 e texto 845×240 na mesma altura.
+ */
+const RATIO = { symbol: 271 / 240, word: 845 / 240 };
+
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden="true" focusable="false">
-      <path fill="var(--brand)" d="M30 6h40c13 0 24 11 24 24v26c0 13-11 24-24 24h-6l8 14c1 2-1 4-3 3L46 80H30C17 80 6 69 6 56V30C6 17 17 6 30 6z" />
-      <ellipse cx="35" cy="38" rx="9.5" ry="10.5" fill="var(--background)" />
-      <ellipse cx="65" cy="38" rx="9.5" ry="10.5" fill="var(--background)" />
-      <path fill="var(--background)" d="M20 54c10-3 50-3 60 0-1 12-14 19-30 19S21 66 20 54z" />
-    </svg>
-  );
+  return <Image src="/brand/symbol.png" alt="" aria-hidden="true" width={Math.round(size * RATIO.symbol)} height={size} className={className} unoptimized />;
 }
 
-export function Logo({ size = 32, wordmark = true }: { size?: number; wordmark?: boolean }) {
+export function Logo({ size = 40, wordmark = true }: { size?: number; wordmark?: boolean }) {
+  const w = Math.round(size * RATIO.word);
   return (
-    <span className="inline-flex items-center gap-2" role="img" aria-label="carona+">
+    <span className="inline-flex items-center" role="img" aria-label="carona+" style={{ gap: size * 0.12 }}>
       <LogoMark size={size} />
-      {wordmark && <span aria-hidden="true" className="font-black leading-none tracking-tight" style={{ fontSize: size * 0.8 }}>carona+</span>}
+      {wordmark && (
+        <>
+          <Image src="/brand/wordmark.png" alt="" aria-hidden="true" width={w} height={size} className="dark:hidden" unoptimized />
+          <Image src="/brand/wordmark-light.png" alt="" aria-hidden="true" width={w} height={size} className="hidden dark:block" unoptimized />
+        </>
+      )}
     </span>
   );
 }
