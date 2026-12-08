@@ -1,6 +1,7 @@
 # Publicação no Netlify (Next.js é detectado sozinho; o adaptador é automático).
 [build]
   command = "npm run build"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
