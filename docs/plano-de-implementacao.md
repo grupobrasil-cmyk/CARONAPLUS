@@ -6,9 +6,9 @@
 | 2 | Verificações (selfie+doc, CNH, veículo) e admin básico (rotas on/off, convites, teto, aprovação) | **concluída** |
 | 3 | Publicar viagem, página pública, compartilhar no WhatsApp | **concluída** |
 | 4 | Solicitar/aprovar, pagamento Pix sandbox (retido), cancelamento/reembolso | **concluída** |
-| 5 | Embarque, conclusão, liberação do pagamento, avaliação, SOS, compartilhar viagem, denúncia/bloqueio | pendente |
-| 6 | Fase 2: rotina, copiar viagem, ida e volta, interesse/lista de espera | pendente |
-| 7 | Métricas por sentido | pendente |
+| 5 | Embarque, conclusão, liberação do pagamento, avaliação, SOS, compartilhar viagem, denúncia/bloqueio | **concluída** |
+| 6 | Fase 2: rotina, copiar viagem, ida e volta, interesse/lista de espera | **concluída** |
+| 7 | Métricas por sentido | **concluída** |
 
 Regra: ao fim de cada etapa → rodar, testar, commit, atualizar docs. Não quebrar o que já funciona.
 
@@ -75,3 +75,11 @@ Notas da etapa 1:
 - [x] **Avisos no app** (`/conta/avisos` + contador no cabeçalho): solicitação recebida/aprovada/recusada, reserva confirmada/cancelada, solicitação expirada, vaga liberada. Criados por trigger no banco; o cliente só lê e marca como lido
 - [x] **Registro de buscas** (`search_events`): sentido, data e nº de resultados, **sem usuário**; só o servidor grava e só o admin/serviço lê. Alimenta as métricas da etapa 7
 - Testes: +56 verificações de banco (`06_stage6.sql`), +9 unitários (rotina, ida/volta, cópia, fuso), +4 e2e. Suíte total: banco 267 verificações, unitários 60, e2e 22.
+
+## Etapa 7 — entregas (métricas por sentido)
+- [x] `/admin/metricas` (só admin): por sentido e total — buscas e buscas sem resultado, pessoas interessadas, motoristas com ofertas, viagens ofertadas, solicitações aceitas/recusadas, reservas confirmadas, viagens concluídas, ocupação, cancelamentos após confirmar, viagens canceladas, faltas, reutilização em 7 e 30 dias (com o tamanho da coorte), receita de taxas e custos variáveis. Períodos de 7/30/90 dias, fuso de Tocantins
+- [x] Procura agregada por sentido × dia da semana × faixa de horário (buscas, interesses ou pedidos de vaga), sem identificar pessoas
+- [x] `/admin/custos`: lançamento manual de custos variáveis (por sentido ou gerais), auditado
+- [x] **Demonstração isolada**: `is_demo` é derivado do usuário/viagem no banco (o cliente não consegue marcar nem desmarcar); toda função de métrica filtra `not is_demo`; a tela informa quantos registros de demonstração ficaram de fora. Carga e limpeza em `supabase/seed/demo.sql` e `demo_clear.sql` (fora das migrations: não rodam sozinhas)
+- [x] Todas as funções de métrica checam `is_admin()` no banco (usuário comum e anônimo recebem erro)
+- Testes: +46 verificações de banco (`07_stage7.sql`, inclui carga e limpeza do seed e números exatos de um cenário completo), +4 unitários, +3 e2e (sessão de admin simulada no stub). Suíte total: banco 313, unitários 64, e2e 25.

@@ -27,7 +27,7 @@ export default async function CaronasPage({ searchParams }: PageProps<"/caronas"
 
   // Registro agregado da busca (sem usuário): mede demanda por sentido. Só quando há sentido escolhido. Falha nunca atrapalha a busca.
   if (routeId) {
-    try { await createAdminClient().from("search_events").insert({ route_id: routeId, desired_date: date || null, results: (trips ?? []).length }); } catch { /* ignora */ }
+    try { await createAdminClient().from("search_events").insert({ route_id: routeId, desired_date: date || null, results: (trips ?? []).filter((t) => !t.is_demo).length }); } catch { /* ignora */ }
   }
   const { data: { user } } = routeId ? await supabase.auth.getUser() : { data: { user: null } };
   const interestDate = date || localDate(new Date(nowMs() + 86_400_000).toISOString());

@@ -18,6 +18,7 @@ export default async function AdminHome() {
     { href: "/admin/denuncias", n: reps.count ?? 0, label: "denúncias abertas" },
     { href: "/admin/pagamentos", n: review.count ?? 0, label: "pagamentos para revisar" },
     { href: "/admin/rotas", n: routes.count ?? 0, label: "sentidos ativos (de 4)" },
+    { href: "/admin/metricas", n: null, label: "Métricas por sentido" },
   ];
   return (
     <div className="space-y-4">
@@ -25,7 +26,7 @@ export default async function AdminHome() {
       <div className="grid gap-3">
         {cards.map((c) => (
           <Link key={c.href} href={c.href} className="card block">
-            <span className="text-3xl font-bold">{c.n}</span>
+            {c.n !== null && <span className="text-3xl font-bold">{c.n}</span>}
             <span className="ml-2 text-muted">{c.label}</span>
           </Link>
         ))}

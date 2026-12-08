@@ -19,7 +19,7 @@ export function CopyForm({ source, suggestions, min, seats, priceCents }: { sour
       {suggestions.length > 0 && <button type="button" onClick={suggest} className="btn">Sugerir as próximas {suggestions.length} semanas (mesmo dia e hora)</button>}
       <ol className="space-y-4">
         {rows.map((r, i) => (
-          <li key={r.key} className="space-y-2 rounded-xl border border-line p-3">
+          <li key={r.key} className="space-y-2 rounded-xl border border-border p-3">
             <div className="flex items-center justify-between"><p className="text-sm font-semibold">Data {i + 1}</p>
               {rows.length > 1 && <button type="button" className="text-sm underline" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}>Remover<span className="sr-only"> data {i + 1}</span></button>}</div>
             <label className="block text-sm font-medium" htmlFor={`when-${r.key}`}>Saída (horário de Tocantins)</label>

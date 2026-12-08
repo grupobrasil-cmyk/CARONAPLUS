@@ -74,3 +74,36 @@ describe("copiar viagem", () => {
     expect(localWeekdayMinutes("2026-12-14T09:30:00Z")).toEqual({ weekday: 1, minutes: 390 });
   });
 });
+
+import { acceptanceRate, demandGrid, lastDays, occupancyRate, pct, totalMetrics, type RouteMetrics } from "./metrics";
+describe("metrics", () => {
+  const base = { route_id: "a", origin: "A", destination: "B", active: true, searches: 3, searches_no_result: 2, interested_people: 2, interests: 3, drivers_with_offers: 1, trips_offered: 2,
+    requests: 4, accepted: 3, rejected: 1, confirmed: 3, trips_completed: 1, seats_offered: 4, seats_used: 1, cancelled_after_confirm: 0, trips_cancelled: 0, no_shows: 0, fee_cents: 900, cost_cents: 100 } as RouteMetrics;
+  it("percentuais sem base viram null (não 0%)", () => {
+    expect(pct(0, 0)).toBeNull();
+    expect(pct(1, 4)).toBe(25);
+    expect(acceptanceRate(base)).toBe(75);
+    expect(acceptanceRate({ accepted: 0, rejected: 0 })).toBeNull();
+    expect(occupancyRate(base)).toBe(25);
+  });
+  it("total soma os sentidos", () => {
+    const t = totalMetrics([base, { ...base, route_id: "b", fee_cents: 100, requests: 1 }]);
+    expect(t.requests).toBe(5);
+    expect(t.fee_cents).toBe(1000);
+    expect(t.interested_people).toBe(4);
+  });
+  it("grade de procura por dia e faixa", () => {
+    const g = demandGrid([
+      { route_id: "a", source: "interesse", weekday: 1, hour: 6, n: 2 },
+      { route_id: "a", source: "interesse", weekday: 1, hour: 17, n: 1 },
+      { route_id: "a", source: "interesse", weekday: 1, hour: null, n: 4 },
+    ]);
+    expect(g.cells[1]).toEqual([0, 2, 1, 0]);
+    expect(g.noHour[1]).toBe(4);
+    expect(g.max).toBe(4);
+  });
+  it("últimos N dias", () => {
+    expect(lastDays("2026-12-08", 7)).toEqual({ from: "2026-12-02", to: "2026-12-08" });
+    expect(lastDays("2026-03-01", 30).from).toBe("2026-01-31");
+  });
+});

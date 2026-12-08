@@ -62,7 +62,7 @@ export default async function RotinaPage({ searchParams }: PageProps<"/conta/rot
           <legend className="text-sm font-medium">Dias da semana</legend>
           <div className="flex flex-wrap gap-2">
             {WEEKDAY_LABELS.map((d, i) => (
-              <label key={d} className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm">
+              <label key={d} className="flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-sm">
                 <input type="checkbox" name="weekdays" value={i} className="size-5" /><span aria-hidden>{d}</span><span className="sr-only">{WEEKDAY_NAMES[i]}</span>
               </label>
             ))}

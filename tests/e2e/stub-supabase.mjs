@@ -16,6 +16,18 @@ const BACK_TRIP_ID = "44444444-4444-4444-8444-444444444444";
 const backTrip = () => ({ ...trip(), id: BACK_TRIP_ID, route_id: BACK_ROUTE_ID, origin: "Palmas", destination: "Itacajá", departs_at: "2099-12-16T20:00:00+00:00" });
 const routes = [{ id: ROUTE_ID, origin: "Itacajá", destination: "Palmas", active: true }, { id: BACK_ROUTE_ID, origin: "Palmas", destination: "Itacajá", active: true }];
 
+const ADMIN = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", role: "admin", full_name: "Ana Admin", display_name: "Ana", phone: "+5563900000000", gender: "feminino", invite_redeemed_at: "2026-01-01T00:00:00Z", banned_at: null };
+const metricRow = (id, origin, destination, active, extra = {}) => ({ route_id: id, origin, destination, active, searches: 0, searches_no_result: 0, interested_people: 0, interests: 0, drivers_with_offers: 0,
+  trips_offered: 0, requests: 0, accepted: 0, rejected: 0, confirmed: 0, trips_completed: 0, seats_offered: 0, seats_used: 0, cancelled_after_confirm: 0, trips_cancelled: 0, no_shows: 0, fee_cents: 0, cost_cents: 0, ...extra });
+const adminRpc = (fn) => ({
+  admin_metrics: [metricRow(ROUTE_ID, "Itacajá", "Palmas", true, { searches: 10, searches_no_result: 4, interested_people: 3, interests: 5, drivers_with_offers: 2, trips_offered: 6, requests: 8, accepted: 5, rejected: 1,
+    confirmed: 4, trips_completed: 3, seats_offered: 9, seats_used: 6, cancelled_after_confirm: 1, no_shows: 1, fee_cents: 2700, cost_cents: 500 }), metricRow(BACK_ROUTE_ID, "Palmas", "Itacajá", false)],
+  admin_reuse: [{ route_id: ROUTE_ID, cohort7: 3, returned7: 2, cohort30: 0, returned30: 0 }],
+  admin_demand: [{ route_id: ROUTE_ID, source: "busca", weekday: 1, hour: null, n: 7 }, { route_id: ROUTE_ID, source: "interesse", weekday: 2, hour: 6, n: 2 }],
+  admin_costs_general: 300,
+  admin_demo_counts: [{ trips: 6, bookings: 4, interests: 3, searches: 12, costs: 1, people: 5 }],
+}[fn]);
+
 const cors = {
   "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,OPTIONS",
   "access-control-expose-headers": "*",
@@ -30,6 +42,7 @@ http.createServer((req, res) => {
     let raw = ""; req.on("data", (c) => (raw += c));
     return req.on("end", () => { state.calls.push({ fn: url.pathname.split("/").pop(), args: raw ? JSON.parse(raw) : {} }); const fn = url.pathname.split("/").pop(); const args = raw ? JSON.parse(raw) : {};
       let out = "confirmed";
+      if (fn.startsWith("admin_") && req.headers.authorization === "Bearer admin-token") out = adminRpc(fn) ?? out;
       if (fn === "expire_stale_bookings") out = 3;
       if (fn === "flag_stale_trips" || fn === "purge_old_tracking") out = 0;
       if (fn === "trip_share_view") out = args.p_token === "abcdef0123456789abcdef0123456789" ? {
@@ -55,6 +68,10 @@ http.createServer((req, res) => {
   }
   if (url.pathname === "/rest/v1/routes") return respond(routes);
   if (url.pathname === "/rest/v1/payments") return respond([]);
+  const isAdmin = req.headers.authorization === "Bearer admin-token";
+  if (url.pathname === "/auth/v1/user" && isAdmin) return send(200, { id: ADMIN.id, aud: "authenticated", role: "authenticated", email: "", phone: ADMIN.phone, app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" });
+  if (url.pathname === "/rest/v1/profiles" && isAdmin) return respond([ADMIN]);
+  if (url.pathname === "/rest/v1/cost_entries" && isAdmin) return respond([{ id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", route_id: null, kind: "hospedagem", amount_cents: 300, occurred_on: "2026-12-01", note: "servidor", is_demo: false }]);
   if (url.pathname.startsWith("/auth/v1/")) return send(401, { message: "no session" });
   send(404, { message: "stub: not found" });
 }).listen(54399, "127.0.0.1", () => console.log("stub supabase on 54399"));

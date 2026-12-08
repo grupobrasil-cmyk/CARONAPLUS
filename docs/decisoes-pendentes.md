@@ -68,3 +68,15 @@ Possível inclusão de transportadores profissionais, sujeita a análise de auto
 - **Cópia de viagem**: limites (8 datas, 60 dias) e a regra de 2 h entre viagens do mesmo motorista são premissas nossas. A regra de sobreposição vale só ao **publicar** (inclui cópias e republicar); remarcar o horário de uma viagem já publicada não a verifica.
 - **Ida e volta** olha só o sentido contrário exato (ex.: Palmas→Itacajá ↔ Itacajá→Palmas). Porto Nacional→Palmas ainda não tem sentido de volta cadastrado/ativo, então não aparece na busca de ida e volta.
 - O contador de avisos no cabeçalho é carregado no navegador após a página abrir; falha de rede apenas o esconde.
+
+## Etapa 7 — pendências e limites conhecidos
+
+- **Definições das métricas são nossas** (a especificação lista os nomes, não as fórmulas) — **[Validar com o time]**: buscas/interesses/pedidos pela data em que ocorreram; ofertas, viagens, reservas e taxas pela data de **saída**; *aceitação* = aprovadas ÷ (aprovadas + recusadas), sem contar expiradas; *ocupação* = vagas embarcadas ÷ vagas ofertadas, só em viagens concluídas; *cancelamentos* = só reservas que já tinham sido confirmadas; *reutilização* = quem teve a 1ª viagem concluída (passageiro ou motorista) no período e viajou de novo em 7/30 dias, contando só quem já teve tempo de voltar.
+- **"Pessoas interessadas"** conta quem registrou interesse (tabela `interests`). Buscas não identificam pessoas (por privacidade) e podem estar infladas por robôs/recarregamentos: use como tendência.
+- **Receita de taxas** = valor liberado − repasse ao motorista, reconhecida na liberação do pagamento. Faltas e pagamentos em revisão não geram taxa até o admin decidir. `fee_bps` hoje é 0 → receita 0 até definirmos a taxa.
+- **Custos variáveis são lançados à mão** (`/admin/custos`). Nada é importado do Asaas/SMS/hospedagem; as tarifas reais do Asaas ainda não foram verificadas. Custos sem sentido aparecem como "gerais" e não entram nos cartões por sentido.
+- **Total geral**: pessoas e motoristas são contados por sentido; quem aparece em mais de um é contado em cada (a tela avisa).
+- **Poucos dados → percentuais instáveis.** No piloto, olhar os números absolutos.
+- **Demonstração**: `supabase/seed/demo.sql` cria pessoas fictícias em `auth.users` e ativa sentidos inativos só durante a carga; foi testado apenas no Postgres local com stub — **não foi testado contra um projeto Supabase real**. Nunca rode no banco de produção do piloto; use ambiente de teste/staging. `demo_clear.sql` remove só o que está marcado como demonstração.
+- Métricas são calculadas na hora (sem cache/agregação diária): suficiente para o piloto; revisar quando o volume crescer.
+- Fora do escopo: exportar CSV, gráficos de tendência, metas por sentido.
