@@ -23,7 +23,7 @@ export default async function ConvitePage({ searchParams }: PageProps<"/convite"
       <p className="text-muted">O acesso ao piloto é por convite. Digite o código que você recebeu.</p>
       <form action={redeem} className="card space-y-3">
         <label htmlFor="code" className="block text-sm font-medium">Código do convite</label>
-        <input id="code" name="code" className="input font-mono" autoComplete="off" autoCapitalize="none" required />
+        <input id="code" name="code" className="input font-mono" autoComplete="off" autoCapitalize="none" defaultValue={typeof sp.c === "string" ? sp.c : ""} required />
         <button className="btn btn-primary w-full">Validar convite</button>
         {erro && <p role="alert" className="text-sm font-medium text-danger">Convite inválido, usado ou expirado.</p>}
       </form>

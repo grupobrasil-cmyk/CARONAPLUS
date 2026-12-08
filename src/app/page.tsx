@@ -3,6 +3,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { routeLabel, type RouteRow } from "@/lib/domain/routes";
 
+// Lista de rotas ativas muda pelo admin: nunca pré-renderizar.
+export const dynamic = "force-dynamic";
+
 async function loadActiveRoutes(): Promise<RouteRow[] | null> {
   if (!isSupabaseConfigured()) return null;
   try {

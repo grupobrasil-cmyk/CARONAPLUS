@@ -3,7 +3,7 @@
 | Etapa | Escopo | Status |
 |---|---|---|
 | 1 | Projeto, PWA, schema, RLS, auth | **concluída** |
-| 2 | Verificações (selfie+doc, CNH, veículo) e admin básico (rotas on/off, convites, teto, aprovação) | pendente |
+| 2 | Verificações (selfie+doc, CNH, veículo) e admin básico (rotas on/off, convites, teto, aprovação) | **concluída** |
 | 3 | Publicar viagem, página pública, compartilhar no WhatsApp | pendente |
 | 4 | Solicitar/aprovar, pagamento Pix sandbox (retido), cancelamento/reembolso | pendente |
 | 5 | Embarque, conclusão, liberação do pagamento, avaliação, SOS, compartilhar viagem, denúncia/bloqueio | pendente |
@@ -23,3 +23,10 @@ Regra: ao fim de cada etapa → rodar, testar, commit, atualizar docs. Não queb
 Notas da etapa 1:
 - `cacheComponents`/`partialPrefetching` (ligados pelo scaffold) foram desligados: obrigam Suspense em toda leitura de cookies e não agregam ao MVP. Reavaliar na otimização.
 - Sem projeto Supabase real conectado ainda: auth/convite foram validados no banco (RLS) e na compilação; o fluxo OTP/Google ponta a ponta exige configurar o projeto (`.env.local`, provedor SMS, OAuth Google).
+
+## Etapa 2 — entregas
+- [x] `/conta/perfil` (nome completo, celular normalizado, gênero), `/conta/veiculos` (placa validada, privada)
+- [x] `/conta/verificacoes`: upload direto ao bucket privado (`{uid}/{kind}/{slot}-{rand}.ext`, só JPG/PNG/WEBP/PDF até 8 MB, nome original descartado) + `submit_verification` (sempre pendente)
+- [x] Admin (`/admin`, só `role=admin`): fila de verificações com abertura de documento por URL assinada de 60 s **auditada** (`document.viewed`), aprovar/recusar (motivo obrigatório)/revogar, rotas por sentido (ativar, teto), convites com link `/convite?c=`, denúncias e banimento
+- [x] Banco: `routes_cap_requires_value`, limites do bucket, `admin_log_document_view`, `admin_resolve_report` (status de denúncia só por função auditada)
+- Testes: +8 verificações de RLS, +2 unitários. As telas foram validadas por compilação/build; teste de ponta a ponta com login exige projeto Supabase real (pendente).

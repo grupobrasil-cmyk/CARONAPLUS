@@ -4,9 +4,9 @@ import { supabaseEnv } from "./env";
 
 /** Cliente por requisição (respeita a sessão do usuário e, portanto, a RLS). */
 export async function createClient() {
+  const cookieStore = await cookies(); // primeiro: marca a rota como dinâmica (nunca pré-renderizar dados de sessão)
   const env = supabaseEnv();
   if (!env) throw new Error("Supabase não configurado (veja .env.example).");
-  const cookieStore = await cookies();
   return createServerClient(env.url, env.key, {
     cookies: {
       getAll: () => cookieStore.getAll(),

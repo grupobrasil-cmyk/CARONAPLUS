@@ -53,3 +53,19 @@ describe("routes", () => {
     expect(routeLabel({ origin: "Palmas", destination: "Itacajá" })).not.toBe("Itacajá → Palmas");
   });
 });
+
+import { documentPath, validateDocument } from "./documents";
+describe("documents", () => {
+  it("valida tipo e tamanho", () => {
+    expect(validateDocument({ type: "image/jpeg", size: 1000 })).toBeNull();
+    expect(validateDocument({ type: "application/pdf", size: 1000 })).toBeNull();
+    expect(validateDocument({ type: "image/gif", size: 1000 })).not.toBeNull();
+    expect(validateDocument({ type: "image/png", size: 9 * 1024 * 1024 })).not.toBeNull();
+    expect(validateDocument({ type: "image/png", size: 0 })).not.toBeNull();
+  });
+  it("caminho começa com o uid e não usa nome original", () => {
+    const p = documentPath("u-1", "identity", "selfie", "image/png", "abc");
+    expect(p).toBe("u-1/identity/selfie-abc.png");
+    expect(p.split("/")[0]).toBe("u-1");
+  });
+});
