@@ -8,7 +8,7 @@ import { BellLink } from "@/components/BellLink";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], weight: ["400", "600", "700", "800", "900"] });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const site = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.URL ?? "http://localhost:3000"; // URL: endereço do site no Netlify
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
