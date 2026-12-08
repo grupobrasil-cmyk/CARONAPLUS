@@ -44,3 +44,6 @@ next-env.d.ts
 # testes
 /test-results/
 /playwright-report/
+
+# netlify (estado local do vínculo com o site)
+.netlify
