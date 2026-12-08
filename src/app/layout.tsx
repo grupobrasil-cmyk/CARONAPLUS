@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Ir para o conteúdo
         </a>
         <header className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-between gap-x-3 px-4 pt-4">
-          <Link href="/" aria-label="carona+ — página inicial"><Logo size={30} /></Link>
+          <Link href="/" aria-label="carona+ — página inicial"><Logo size={34} /></Link>
           <nav aria-label="Principal" className="ml-auto flex gap-4 text-sm font-bold">
             <Link href="/caronas" className="py-3 hover:underline">Caronas</Link>
             <BellLink />
