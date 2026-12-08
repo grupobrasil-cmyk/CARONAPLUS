@@ -1,0 +1,25 @@
+# Plano de implementação
+
+| Etapa | Escopo | Status |
+|---|---|---|
+| 1 | Projeto, PWA, schema, RLS, auth | **concluída** |
+| 2 | Verificações (selfie+doc, CNH, veículo) e admin básico (rotas on/off, convites, teto, aprovação) | pendente |
+| 3 | Publicar viagem, página pública, compartilhar no WhatsApp | pendente |
+| 4 | Solicitar/aprovar, pagamento Pix sandbox (retido), cancelamento/reembolso | pendente |
+| 5 | Embarque, conclusão, liberação do pagamento, avaliação, SOS, compartilhar viagem, denúncia/bloqueio | pendente |
+| 6 | Fase 2: rotina, copiar viagem, ida e volta, interesse/lista de espera | pendente |
+| 7 | Métricas por sentido | pendente |
+
+Regra: ao fim de cada etapa → rodar, testar, commit, atualizar docs. Não quebrar o que já funciona.
+
+## Etapa 1 — entregas
+- [x] Next.js 16 + TS + Tailwind 4, PWA (manifest, ícones, SW mínimo)
+- [x] Docs (arquitetura, decisões, modelo de dados)
+- [x] Migrations: schema, RLS, funções, seed das 4 rotas (todas inativas)
+- [x] Testes de RLS em Postgres real (stub do Supabase)
+- [x] Auth: OTP por telefone + Google, callback, proxy de sessão, resgate de convite
+- [x] Testes unitários (Vitest)
+
+Notas da etapa 1:
+- `cacheComponents`/`partialPrefetching` (ligados pelo scaffold) foram desligados: obrigam Suspense em toda leitura de cookies e não agregam ao MVP. Reavaliar na otimização.
+- Sem projeto Supabase real conectado ainda: auth/convite foram validados no banco (RLS) e na compilação; o fluxo OTP/Google ponta a ponta exige configurar o projeto (`.env.local`, provedor SMS, OAuth Google).
