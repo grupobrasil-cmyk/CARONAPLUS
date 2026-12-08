@@ -67,3 +67,17 @@ body { background: var(--background); color: var(--foreground); font-family: var
   border: 1px solid var(--border); background: var(--surface); color: var(--foreground); font-size: 1rem;
 }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; }
+
+/* Início: escolha entre pedir e oferecer carona */
+.choice { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; color: var(--foreground); }
+.choice:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(37 34 56 / .12); }
+.choice:active { transform: translateY(0); }
+.choice-active { background: var(--brand); color: var(--brand-fg); box-shadow: 0 6px 16px rgb(255 92 69 / .35); }
+.choice-emoji { display: inline-block; transition: transform .2s ease; }
+.choice:hover .choice-emoji, .choice-active .choice-emoji { transform: scale(1.12) rotate(-6deg); }
+.panel { animation: panel-in .22s ease-out; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.step-num {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem;
+  border-radius: 9999px; background: var(--accent-soft); color: var(--foreground); font-weight: 800; font-size: .875rem;
+}

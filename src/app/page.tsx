@@ -2,6 +2,7 @@ import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { routeLabel, type RouteRow } from "@/lib/domain/routes";
+import { HomeChoice } from "@/components/HomeChoice";
 
 // Lista de rotas ativas muda pelo admin: nunca pré-renderizar.
 export const dynamic = "force-dynamic";
@@ -29,6 +30,8 @@ export default async function Home() {
           protegido e compartilhamento fácil pelo WhatsApp.
         </p>
       </header>
+
+      <HomeChoice routes={(routes ?? []).map((r) => ({ id: r.id, label: routeLabel(r) }))} />
 
       <section aria-labelledby="rotas" className="card space-y-3">
         <h2 id="rotas" className="text-lg font-semibold">Rotas em operação</h2>
@@ -58,7 +61,7 @@ export default async function Home() {
       </section>
 
       <div className="flex flex-col gap-3">
-        <Link href="/caronas" className="btn btn-primary">Ver caronas disponíveis</Link>
+        <Link href="/caronas" className="btn">Ver todas as caronas</Link>
         <Link href="/entrar" className="btn">Entrar</Link>
         <Link href="/convite" className="btn">Tenho um convite</Link>
       </div>

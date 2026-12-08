@@ -5,7 +5,7 @@ test("home pública carrega sem login e lista rotas ativas", async ({ page }) =>
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Na mesma direção");
   await expect(page.getByRole("link", { name: "Entrar", exact: true })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  await expect(page.getByText("Itacajá → Palmas")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Itacajá → Palmas" })).toBeVisible();
 });
 
 test("manifest PWA válido e instalável", async ({ request }) => {
