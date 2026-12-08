@@ -129,3 +129,16 @@ describe("publishTripSchema", () => {
     expect(tripDbErrorMessage("qualquer coisa")).toContain("Não foi possível");
   });
 });
+
+import { bookingErrorMessage, waMeLink } from "./booking";
+describe("booking helpers", () => {
+  it("traduz erros do banco", () => {
+    expect(bookingErrorMessage("no_seats")).toContain("vagas");
+    expect(bookingErrorMessage('duplicate key value violates unique constraint "bookings_one_active_per_passenger"')).toContain("ativa");
+    expect(bookingErrorMessage("???")).toContain("Tente novamente");
+  });
+  it("wa.me", () => {
+    expect(waMeLink("+5563999990000")).toBe("https://wa.me/5563999990000");
+    expect(waMeLink("+5563999990000", "oi a")).toBe("https://wa.me/5563999990000?text=oi%20a");
+  });
+});

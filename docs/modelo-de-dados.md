@@ -20,6 +20,10 @@ Fonte da verdade: `supabase/migrations/*.sql`. Valores em **centavos**; `is_demo
 | `platform_settings` | ex.: `fee_bps` (taxa, default 0) | só admin |
 | `audit_log` | ações sensíveis, imutável | nenhuma (`write_audit`) |
 
+## Etapa 4 — funções e visões
+Funções (security definer): `driver_decide_booking`, `cancel_booking`, `cancel_trip`, `refund_preview`, `set_contact_consent`, `get_contact_phone` (usuário); `create_payment_record`, `confirm_payment`, `mark_refunded`, `expire_stale_bookings` (**só service_role**). Parâmetros em `platform_settings` (`request_ttl_hours`, `min_hours_before_departure`, `payment_ttl_hours`, `refund_policy`, `driver_cancel_refund_percent`, `fee_bps`).
+Visões: `my_bookings` (passageiro; ponto de encontro só após aprovação) e `driver_booking_requests` (motorista; só primeiro nome). `payments` só é legível pelo passageiro pagador e pelo admin.
+
 ## Views públicas
 `public_trips` (anon): origem, destino, data/hora, valor, vagas atuais, selos, primeiro nome do motorista, marca/modelo/cor do carro, nota e nº de viagens. **Nunca** telefone, documentos, placa, ponto de encontro, sobrenome.
 

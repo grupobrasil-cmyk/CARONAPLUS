@@ -7,6 +7,11 @@ import { formatTripWhen } from "@/lib/domain/datetime";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Rating } from "@/components/TripCard";
 import { ShareButton } from "@/components/ShareButton";
+import { Flash } from "@/components/Flash";
+import { createClient } from "@/lib/supabase/server";
+import { ACTIVE_BOOKING, bookingErrorMessage } from "@/lib/domain/booking";
+import { requestBooking } from "@/lib/bookings/actions";
+import type { PublicTrip } from "@/lib/trips";
 
 export const dynamic = "force-dynamic";
 
@@ -24,14 +29,17 @@ function Rule({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
   return <li className="flex items-center gap-2"><span aria-hidden>{ok ? "✔" : "✕"}</span>{ok ? yes : no}</li>;
 }
 
-export default async function TripPage({ params }: PageProps<"/v/[id]">) {
+export default async function TripPage({ params, searchParams }: PageProps<"/v/[id]">) {
   const { id } = await params;
+  const sp = await searchParams;
   const t = await fetchPublicTrip(id);
   if (!t) notFound();
+  const panel = await bookingPanel(t);
   const since = new Date(t.driver_member_since).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "America/Araguaina" });
 
   return (
     <div className="space-y-5 pt-2">
+      <Flash error={typeof sp.erro === "string" ? bookingErrorMessage(sp.erro) : undefined} />
       <header className="space-y-1">
         {t.is_demo && <p className="text-xs font-semibold text-warn-fg">Oferta de demonstração</p>}
         <h1 className="text-2xl font-bold">{t.origin} → {t.destination}</h1>
@@ -71,14 +79,44 @@ export default async function TripPage({ params }: PageProps<"/v/[id]">) {
       </section>
 
       <div className="space-y-3">
-        {t.seats_available > 0 ? (
-          <Link href={`/entrar?next=${encodeURIComponent(`/v/${t.id}`)}`} className="btn btn-primary w-full">Entrar para solicitar vaga</Link>
-        ) : (
-          <p className="btn w-full opacity-70" role="status">Sem vagas no momento</p>
-        )}
+        {panel}
         <ShareButton tripId={t.id} origin={t.origin} destination={t.destination} departsAt={t.departs_at} priceCents={t.price_cents} seatsAvailable={t.seats_available} primary={false} />
       </div>
       <p className="text-xs text-muted">Carona com divisão de custos entre pessoas que já vão viajar. Telefones e documentos nunca são públicos.</p>
     </div>
+  );
+}
+
+/** Estado da solicitação de vaga para quem está vendo a página (anônimo, sem verificação, já reservou, etc.). */
+async function bookingPanel(t: PublicTrip) {
+  const login = `/entrar?next=${encodeURIComponent(`/v/${t.id}`)}`;
+  const box = (children: React.ReactNode) => <div className="card space-y-3">{children}</div>;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return t.seats_available > 0
+      ? <Link href={login} className="btn btn-primary w-full">Entrar para solicitar vaga</Link>
+      : <p className="btn w-full opacity-70" role="status">Sem vagas no momento</p>;
+  }
+  const [{ data: profile }, { data: ver }, { data: own }, { data: mine }] = await Promise.all([
+    supabase.from("profiles").select("gender, invite_redeemed_at, banned_at").eq("id", user.id).single(),
+    supabase.from("verifications").select("id").eq("user_id", user.id).eq("kind", "identity").eq("status", "verified").maybeSingle(),
+    supabase.from("trips").select("id").eq("id", t.id).eq("driver_id", user.id).maybeSingle(),
+    supabase.from("my_bookings").select("id, status").eq("trip_id", t.id).in("status", ACTIVE_BOOKING).maybeSingle(),
+  ]);
+  if (own) return box(<><p className="text-sm">Esta é a sua viagem.</p><Link href={`/conta/viagens/${t.id}`} className="btn btn-primary w-full">Gerenciar</Link></>);
+  if (mine) return box(<><p className="text-sm">Você já tem uma solicitação nesta viagem.</p><Link href={`/conta/reservas/${mine.id}`} className="btn btn-primary w-full">Ver minha reserva</Link></>);
+  if (!profile?.invite_redeemed_at) return box(<><p className="text-sm">O piloto é por convite.</p><Link href="/convite" className="btn btn-primary w-full">Inserir convite</Link></>);
+  if (!ver) return box(<><p className="text-sm">Para solicitar vaga você precisa ter a identidade verificada.</p><Link href="/conta/verificacoes" className="btn btn-primary w-full">Verificar identidade</Link></>);
+  if (t.women_only && profile.gender !== "feminino") return <p className="card text-sm" role="status">Esta viagem é somente para mulheres.</p>;
+  if (t.seats_available <= 0) return <p className="btn w-full opacity-70" role="status">Sem vagas no momento</p>;
+  return (
+    <form action={requestBooking} className="card space-y-3">
+      <input type="hidden" name="trip_id" value={t.id} />
+      <label htmlFor="seats" className="text-sm font-medium">Quantas vagas?</label>
+      <select id="seats" name="seats" className="input">{Array.from({ length: Math.min(t.seats_available, 4) }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select>
+      <button className="btn btn-primary w-full">Solicitar vaga</button>
+      <p className="text-xs text-muted">Você só paga depois que o motorista aprovar. O valor fica retido até a viagem acontecer.</p>
+    </form>
   );
 }

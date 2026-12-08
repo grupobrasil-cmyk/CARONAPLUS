@@ -60,7 +60,7 @@ export default async function MinhasViagens({ searchParams }: PageProps<"/conta/
               <ShareButton tripId={t.id} origin={route?.origin ?? ""} destination={route?.destination ?? ""} departsAt={t.departs_at} priceCents={t.price_cents} seatsAvailable={free} />
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Link href={`/v/${t.id}`} className="btn !min-h-11 text-sm">Ver página pública</Link>
+              <Link href={`/conta/viagens/${t.id}`} className="btn !min-h-11 text-sm">Gerenciar</Link>
               {(t.status === "published" || t.status === "draft") && (
                 <form action={setStatus}><input type="hidden" name="id" value={t.id} />
                   <button name="status" value={t.status === "published" ? "draft" : "published"} className="btn !min-h-11 w-full text-sm">

@@ -3,7 +3,7 @@ import http from "node:http";
 
 const TRIP_ID = "11111111-1111-4111-8111-111111111111";
 const ROUTE_ID = "22222222-2222-4222-8222-222222222222";
-const state = { seats: 2 };
+const state = { seats: 2, calls: [] };
 const trip = () => ({
   id: TRIP_ID, route_id: ROUTE_ID, origin: "Itacajá", destination: "Palmas", departs_at: "2099-12-14T09:30:00+00:00",
   price_cents: 9000, seats_total: 3, seats_available: state.seats, women_only: false, allow_luggage: true, allow_pet: false,
@@ -21,6 +21,12 @@ const cors = {
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
+  if (url.pathname === "/__calls") { res.writeHead(200, { ...cors, "content-type": "application/json" }); return res.end(JSON.stringify(state.calls)); }
+  if (url.pathname === "/__reset") { state.calls = []; res.writeHead(200, cors); return res.end("ok"); }
+  if (url.pathname.startsWith("/rest/v1/rpc/")) {
+    let raw = ""; req.on("data", (c) => (raw += c));
+    return req.on("end", () => { state.calls.push({ fn: url.pathname.split("/").pop(), args: raw ? JSON.parse(raw) : {} }); res.writeHead(200, { ...cors, "content-type": "application/json" }); res.end(JSON.stringify(url.pathname.endsWith("expire_stale_bookings") ? 3 : "confirmed")); });
+  }
   if (url.pathname === "/__set") { state.seats = Number(url.searchParams.get("seats")); res.writeHead(200, cors); return res.end("ok"); }
   const send = (code, body) => { res.writeHead(code, { ...cors, "content-type": "application/json" }); res.end(JSON.stringify(body)); };
   const wantsObject = (req.headers.accept ?? "").includes("vnd.pgrst.object");
@@ -34,6 +40,7 @@ http.createServer((req, res) => {
     return respond(rows);
   }
   if (url.pathname === "/rest/v1/routes") return respond(routes);
+  if (url.pathname === "/rest/v1/payments") return respond([]);
   if (url.pathname.startsWith("/auth/v1/")) return send(401, { message: "no session" });
   send(404, { message: "stub: not found" });
 }).listen(54399, "127.0.0.1", () => console.log("stub supabase on 54399"));

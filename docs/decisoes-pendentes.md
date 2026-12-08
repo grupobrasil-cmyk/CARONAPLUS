@@ -35,3 +35,14 @@ Possível inclusão de transportadores profissionais, sujeita a análise de auto
 
 - Chat interno, mapas, avisos por WhatsApp oficial: fora do MVP.
 - Rastreamento em tempo real (SOS/compartilhar viagem): política de retenção da localização (sugestão: apagar 7 dias após a viagem).
+
+## Pagamentos — o que NÃO foi verificado na etapa 4 (leia antes de ligar o Asaas)
+
+- **Asaas sandbox não foi exercitado com chave real.** `AsaasSandboxProvider` foi escrito contra a documentação pública e testado só com `fetch` simulado (formato das chamadas, valores em reais, autenticação do webhook). Primeira tarefa ao obter a chave: rodar o fluxo completo no sandbox e conferir nomes de campos/eventos (`PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_REFUNDED`).
+- **[BLOQUEIA produção] CPF do pagador.** O Asaas exige CPF/CNPJ para cobrar. No sandbox usamos `ASAAS_SANDBOX_TEST_CPF`. Em produção será preciso coletar (com base legal LGPD) ou usar outro arranjo.
+- **[BLOQUEIA produção] "Retenção até a conclusão".** Hoje a retenção é contábil (`payments.status = held`); o dinheiro fica na conta do provedor. Se isso é permitido/seguro sem subconta/split nativo é questão regulatória/contratual (ver pendências jurídicas). A liberação ao motorista (menos taxa) entra na etapa 5.
+- **Prazo de pagamento após aprovação (2 h)** e **teto de saída−30 min** são premissas nossas — o prazo de resposta (12 h / 2 h antes) e a tabela de reembolso (100/50/0, motorista 100) foram aprovados.
+- **Parte retida em cancelamento tardio** fica em `payments.retained_cents`; repasse ao motorista na etapa 5.
+- **Agendamento do cron** (`/api/cron/maintenance`): Vercel Cron, Supabase pg_cron+Edge Function ou serviço externo. Sem ele, solicitações vencidas só expiram quando alguém tenta agir sobre elas e devoluções falhas não são repetidas.
+- Cancelamento por falta/atraso do motorista, disputas e estornos fora da política: sem fluxo no MVP (tratamento manual pelo admin).
+- Taxa da plataforma: `fee_bps` (hoje 0). É congelada na criação do pagamento.
