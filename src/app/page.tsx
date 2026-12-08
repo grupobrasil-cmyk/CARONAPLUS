@@ -58,7 +58,8 @@ export default async function Home() {
       </section>
 
       <div className="flex flex-col gap-3">
-        <Link href="/entrar" className="btn btn-primary">Entrar</Link>
+        <Link href="/caronas" className="btn btn-primary">Ver caronas disponíveis</Link>
+        <Link href="/entrar" className="btn">Entrar</Link>
         <Link href="/convite" className="btn">Tenho um convite</Link>
       </div>
       <p className="text-xs text-muted">

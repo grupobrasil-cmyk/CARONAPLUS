@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
 
 /** Rotas que exigem sessão. A página pública da viagem (/v/...) e a home NÃO exigem login. */
-const PROTECTED = ["/conta", "/convite", "/admin"];
+const PROTECTED = ["/conta", "/convite", "/admin", "/viagens"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

@@ -69,3 +69,63 @@ describe("documents", () => {
     expect(p.split("/")[0]).toBe("u-1");
   });
 });
+
+import { formatTripWhen, minLocalInput, parseTocantinsLocal } from "./datetime";
+import { buildShareMessage, whatsappShareUrl } from "./whatsapp";
+import { publishTripSchema, tripDbErrorMessage } from "./trip";
+
+describe("datetime (Tocantins UTC-3)", () => {
+  it("converte horário local para UTC", () => {
+    expect(parseTocantinsLocal("2026-12-14T06:30")).toBe("2026-12-14T09:30:00.000Z");
+    expect(parseTocantinsLocal("lixo")).toBeNull();
+    expect(parseTocantinsLocal("2026-13-40T99:00")).toBeNull();
+  });
+  it("formata no fuso certo, inclusive virando o dia", () => {
+    expect(formatTripWhen("2026-12-14T09:30:00.000Z")).toMatch(/^seg\.? 14\/12 às 06:30$/);
+    expect(formatTripWhen("2026-12-14T02:00:00.000Z")).toMatch(/13\/12 às 23:00$/);
+  });
+  it("min do input respeita o fuso", () => {
+    expect(minLocalInput(new Date("2026-12-14T09:00:00Z"), 60)).toBe("2026-12-14T07:00");
+  });
+});
+
+describe("mensagem do WhatsApp", () => {
+  const base = { origin: "Itacajá", destination: "Palmas", departsAt: "2026-12-14T09:30:00.000Z", priceCents: 9000, url: "https://x.app/v/abc" };
+  it("traz rota, data, valor, vagas, link e aviso de confirmação", () => {
+    const m = buildShareMessage({ ...base, seatsAvailable: 2 });
+    for (const t of ["Itacajá → Palmas", "14/12 às 06:30", "R$", "90,00", "2 vagas disponíveis agora", "https://x.app/v/abc", "Confirme a disponibilidade"]) {
+      expect(m.replace(/ /g, " ")).toContain(t);
+    }
+  });
+  it("singular, esgotada e sem dados sensíveis", () => {
+    expect(buildShareMessage({ ...base, seatsAvailable: 1 })).toContain("1 vaga disponível agora");
+    expect(buildShareMessage({ ...base, seatsAvailable: 0 })).toContain("Sem vagas no momento");
+    expect(buildShareMessage({ ...base, seatsAvailable: 2 })).not.toMatch(/\+55|placa|telefone/i);
+  });
+  it("link usa wa.me sem número e codifica o texto", () => {
+    const u = whatsappShareUrl("a b\nc");
+    expect(u).toBe("https://wa.me/?text=a%20b%0Ac");
+  });
+});
+
+describe("publishTripSchema", () => {
+  const ok = {
+    route_id: "11111111-1111-4111-8111-111111111111", vehicle_id: "22222222-2222-4222-8222-222222222222",
+    departs_local: "2026-12-14T06:30", seats_total: "3", price: "90,00", meeting_point: "Praça central",
+    notes: "", allow_luggage: true, allow_pet: false, allow_smoking: false, women_only: false,
+  };
+  it("aceita dados válidos e converte", () => {
+    const r = publishTripSchema.parse(ok);
+    expect(r.price).toBe(9000);
+    expect(r.seats_total).toBe(3);
+    expect(r.departs_local).toBe("2026-12-14T09:30:00.000Z");
+  });
+  it.each([
+    [{ price: "0" }], [{ price: "abc" }], [{ seats_total: "0" }], [{ seats_total: "9" }],
+    [{ meeting_point: "x" }], [{ departs_local: "amanhã" }], [{ route_id: "nao-uuid" }],
+  ])("rejeita %j", (patch) => expect(publishTripSchema.safeParse({ ...ok, ...patch }).success).toBe(false));
+  it("traduz erros do banco", () => {
+    expect(tripDbErrorMessage("price_above_cap")).toContain("teto");
+    expect(tripDbErrorMessage("qualquer coisa")).toContain("Não foi possível");
+  });
+});

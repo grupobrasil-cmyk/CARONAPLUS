@@ -1,0 +1,39 @@
+// Stub mínimo do PostgREST para e2e (só leitura das views públicas). NÃO é o Supabase real.
+import http from "node:http";
+
+const TRIP_ID = "11111111-1111-4111-8111-111111111111";
+const ROUTE_ID = "22222222-2222-4222-8222-222222222222";
+const state = { seats: 2 };
+const trip = () => ({
+  id: TRIP_ID, route_id: ROUTE_ID, origin: "Itacajá", destination: "Palmas", departs_at: "2099-12-14T09:30:00+00:00",
+  price_cents: 9000, seats_total: 3, seats_available: state.seats, women_only: false, allow_luggage: true, allow_pet: false,
+  allow_smoking: false, is_demo: true, driver_first_name: "Davi", driver_identity_verified: true, driver_cnh_verified: true,
+  vehicle_verified: false, vehicle_brand: "Fiat", vehicle_model: "Argo", vehicle_color: "Prata", driver_rating_avg: 4.8,
+  driver_rating_count: 12, driver_trips_completed: 20, driver_member_since: "2026-01-10T00:00:00+00:00",
+});
+const routes = [{ id: ROUTE_ID, origin: "Itacajá", destination: "Palmas", active: true }];
+
+const cors = {
+  "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,OPTIONS",
+  "access-control-expose-headers": "*",
+};
+
+http.createServer((req, res) => {
+  const url = new URL(req.url, "http://x");
+  if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
+  if (url.pathname === "/__set") { state.seats = Number(url.searchParams.get("seats")); res.writeHead(200, cors); return res.end("ok"); }
+  const send = (code, body) => { res.writeHead(code, { ...cors, "content-type": "application/json" }); res.end(JSON.stringify(body)); };
+  const wantsObject = (req.headers.accept ?? "").includes("vnd.pgrst.object");
+  const respond = (rows) => (wantsObject ? (rows.length === 1 ? send(200, rows[0]) : send(406, { code: "PGRST116", message: "no rows" })) : send(200, rows));
+
+  if (url.pathname === "/rest/v1/public_trips") {
+    let rows = [trip()];
+    const id = url.searchParams.get("id"); if (id) rows = rows.filter((r) => `eq.${r.id}` === id);
+    const w = url.searchParams.get("women_only"); if (w === "eq.true") rows = rows.filter((r) => r.women_only);
+    const rid = url.searchParams.get("route_id"); if (rid) rows = rows.filter((r) => `eq.${r.route_id}` === rid);
+    return respond(rows);
+  }
+  if (url.pathname === "/rest/v1/routes") return respond(routes);
+  if (url.pathname.startsWith("/auth/v1/")) return send(401, { message: "no session" });
+  send(404, { message: "stub: not found" });
+}).listen(54399, "127.0.0.1", () => console.log("stub supabase on 54399"));

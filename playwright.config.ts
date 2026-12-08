@@ -6,16 +6,24 @@ const preinstalled = "/opt/pw-browsers/chromium";
 
 export default defineConfig({
   testDir: "tests/e2e",
+  workers: 1, // o stub guarda estado (vagas) compartilhado entre testes
   use: {
     baseURL: "http://localhost:3100",
     trace: "off",
     launchOptions: existsSync(preinstalled) ? { executablePath: preinstalled, args: ["--no-sandbox"] } : {},
   },
-  webServer: {
-    command: "npm run build && npx next start -p 3100",
-    url: "http://localhost:3100",
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-    env: { NEXT_PUBLIC_SITE_URL: "http://localhost:3100" },
-  },
+  webServer: [
+    { command: "node tests/e2e/stub-supabase.mjs", url: "http://127.0.0.1:54399/rest/v1/routes", reuseExistingServer: !process.env.CI },
+    {
+      command: "npm run build && npx next start -p 3100",
+      url: "http://localhost:3100",
+      reuseExistingServer: false,
+      timeout: 240_000,
+      env: {
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3100",
+        NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54399",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "stub-key",
+      },
+    },
+  ],
 });

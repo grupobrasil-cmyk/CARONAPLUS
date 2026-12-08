@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("home pública carrega sem login e sem Supabase configurado", async ({ page }) => {
+test("home pública carrega sem login e lista rotas ativas", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Divida a viagem");
-  await expect(page.getByRole("link", { name: "Entrar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar", exact: true })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(page.getByText("Itacajá → Palmas")).toBeVisible();
 });
 
 test("manifest PWA válido e instalável", async ({ request }) => {
