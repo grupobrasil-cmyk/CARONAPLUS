@@ -3,6 +3,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { routeLabel, type RouteRow } from "@/lib/domain/routes";
 import { HomeChoice } from "@/components/HomeChoice";
+import { CaronaIlustracao, EscudoVerificado } from "@/components/Illustrations";
 
 // Lista de rotas ativas muda pelo admin: nunca pré-renderizar.
 export const dynamic = "force-dynamic";
@@ -31,6 +32,8 @@ export default async function Home() {
         </p>
       </header>
 
+      <CaronaIlustracao className="w-full rounded-3xl" />
+
       <HomeChoice routes={(routes ?? []).map((r) => ({ id: r.id, label: routeLabel(r) }))} />
 
       <section aria-labelledby="rotas" className="card space-y-3">
@@ -52,11 +55,15 @@ export default async function Home() {
       </section>
 
       <section className="card space-y-3" aria-labelledby="seguranca">
-        <h2 id="seguranca" className="text-lg font-semibold">Segurança em primeiro lugar</h2>
+        <div className="flex items-center gap-4">
+          <EscudoVerificado className="h-24 w-20 flex-none" />
+          <h2 id="seguranca" className="text-lg font-semibold">Segurança em primeiro lugar</h2>
+        </div>
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
           <li>Identidade, CNH e veículo conferidos por nossa equipe.</li>
           <li>Telefone nunca é público; contato só após reserva confirmada.</li>
           <li>Botão SOS e compartilhamento da viagem com contato de confiança.</li>
+          <li>O pagamento fica protegido até o fim da viagem.</li>
         </ul>
       </section>
 

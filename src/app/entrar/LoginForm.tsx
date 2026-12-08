@@ -10,6 +10,9 @@ function safeNext(n: string | null): string {
   return n && n.startsWith("/") && !n.startsWith("//") ? n : "/conta";
 }
 
+// O login por SMS só aparece quando o provedor de SMS estiver configurado no Supabase (NEXT_PUBLIC_SMS_LOGIN=1).
+const SMS_LOGIN = process.env.NEXT_PUBLIC_SMS_LOGIN === "1";
+
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -57,6 +60,18 @@ export function LoginForm() {
       options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });
     if (error) setError("Não foi possível entrar com o Google.");
+  }
+
+  const googleBtn = <button type="button" className="btn btn-primary w-full" onClick={google}>Continuar com Google</button>;
+
+  if (!SMS_LOGIN) {
+    return (
+      <div className="space-y-3">
+        {googleBtn}
+        {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
+        <p className="text-xs text-muted">Login por celular (SMS) em breve.</p>
+      </div>
+    );
   }
 
   return (

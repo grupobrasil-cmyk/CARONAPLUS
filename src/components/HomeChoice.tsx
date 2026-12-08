@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { EscudoVerificado } from "./Illustrations";
 
 type Tab = "passageiro" | "motorista";
 type Route = { id: string; label: string };
@@ -73,7 +74,10 @@ export function HomeChoice({ routes }: { routes: Route[] }) {
         </div>
       ) : (
         <div role="tabpanel" id={`${id}-panel-motorista`} aria-labelledby={`${id}-tab-motorista`} className="card panel space-y-3">
-          <h2 className="text-lg font-bold">Motorista passa por verificação</h2>
+          <div className="flex items-center gap-3">
+            <EscudoVerificado className="h-14 w-12 flex-none" />
+            <h2 className="text-lg font-bold">Todo motorista passa por verificação</h2>
+          </div>
           <ol className="space-y-2">
             {PASSOS_MOTORISTA.map((p, i) => (
               <li key={p.t} className="flex gap-3">

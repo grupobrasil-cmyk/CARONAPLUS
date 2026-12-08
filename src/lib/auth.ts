@@ -23,7 +23,7 @@ export async function requireMember(next = "/conta") {
     .eq("id", user.id)
     .single<SessionProfile>();
   if (!profile || profile.banned_at) redirect("/");
-  if (!profile.invite_redeemed_at) redirect("/convite");
+  if (!profile.invite_redeemed_at) redirect(`/convite?next=${encodeURIComponent(next)}`);
   return { supabase, user, profile };
 }
 
