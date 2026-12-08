@@ -57,3 +57,14 @@ Possível inclusão de transportadores profissionais, sujeita a análise de auto
 - **Avaliações**: sem moderação de comentários nem janela de tempo; nota média simples.
 - **Link de acompanhamento**: quem tiver o link vê o carro, a placa e a localização até expirar. Orientar o usuário a enviar só a contatos de confiança.
 - Recuperação de conta/telefone trocado, e disputa de cobrança, não têm fluxo no MVP.
+
+## Etapa 6 — pendências e limites conhecidos
+
+- **Avisos só dentro do app.** Nenhum canal externo (e-mail, SMS, WhatsApp oficial) está configurado, então ninguém é avisado fora do app: quem não abre o app não vê "abriu uma vaga". **[Decidir]** qual canal ligar primeiro (e-mail é o mais simples). Quando existir, basta o trigger `bookings_notify` chamar o canal além de gravar em `notifications`.
+- **Lista de espera = corrida, não fila garantida.** Ao abrir uma vaga avisamos até 10 pessoas da fila, e quem solicitar primeiro leva (o motorista ainda aprova). É uma escolha deliberada (não reservamos para ninguém automaticamente); se a equipe preferir "vez do 1º da fila por X minutos", é mudança de regra. Passageiro que já tem reserva ativa não entra na fila; fila máxima de 30.
+- **Registro de buscas pode inflar** com robôs, pré-carregamento de links e atualizações de página (cada carregamento de `/caronas?rota=…` conta). Para métricas (etapa 7) tratar como indicador de tendência, não como contagem exata de pessoas. Não há usuário nem IP gravados.
+- **Rotina não dispara aviso**: ela só filtra as caronas que você vê na tela. Avisar "apareceu carona que combina com sua rotina" fica para quando houver canal de aviso fora do app.
+- **Interesse não notifica motoristas** nem vira viagem. Hoje o admin/etapa 7 só pode contá-los por sentido/data. Mostrar demanda ao motorista (agregada, sem nomes) é uma decisão de produto pendente.
+- **Cópia de viagem**: limites (8 datas, 60 dias) e a regra de 2 h entre viagens do mesmo motorista são premissas nossas. A regra de sobreposição vale só ao **publicar** (inclui cópias e republicar); remarcar o horário de uma viagem já publicada não a verifica.
+- **Ida e volta** olha só o sentido contrário exato (ex.: Palmas→Itacajá ↔ Itacajá→Palmas). Porto Nacional→Palmas ainda não tem sentido de volta cadastrado/ativo, então não aparece na busca de ida e volta.
+- O contador de avisos no cabeçalho é carregado no navegador após a página abrir; falha de rede apenas o esconde.

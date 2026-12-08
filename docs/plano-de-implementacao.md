@@ -38,7 +38,7 @@ Notas da etapa 1:
 - [x] Botão "Compartilhar no WhatsApp": reconsulta vagas/valor no clique; mensagem com rota, data/hora, valor, disponibilidade, link e aviso para confirmar; `wa.me/?text=` sem número (compartilhamento manual; nada de grupos/telefones)
 - [x] `/caronas`: busca pública por rota, data e filtro "só mulheres"
 - Testes: unitários (fuso, mensagem, validação), RLS (+5) e e2e com stub de PostgREST (página pública, compartilhamento, 404, busca, redirecionos)
-- Pendente: o botão "Solicitar vaga" hoje leva ao login; a solicitação em si é a etapa 4. Busca sem resultado ainda não é registrada (etapa 6/7).
+- Pendente: o botão "Solicitar vaga" hoje leva ao login; a solicitação em si é a etapa 4. Busca sem resultado passou a ser registrada na etapa 6.
 
 ## Etapa 4 — entregas
 - [x] Solicitar vaga na página pública (estados: anônimo, sem convite, sem identidade, só mulheres, já reservou, viagem própria, lotada)
@@ -64,3 +64,14 @@ Notas da etapa 1:
 - [x] Contatos de emergência (até 5, telefone validado); placa do carro só para quem tem reserva confirmada
 - [x] Cron também: sinaliza viagens não encerradas, apaga localização > 7 dias, processa repasses
 - Testes: +~50 verificações de banco, unitários (SOS, repasse Asaas simulado) e e2e (acompanhamento, marca, áreas privadas).
+
+## Etapa 6 — entregas (Fase 2)
+- [x] **Minha rotina** (`/conta/rotina`): sentido, dias da semana, faixa de horário, até 3 pontos de encontro preferidos, preferência de volta (até 5 rotinas). Mostra as caronas dos próximos 14 dias que combinam. **Só facilita a busca: não cria reserva, cobrança nem garantia** (texto explícito na tela; teste de banco confirma que não gera `bookings`/`payments`)
+- [x] **Copiar viagem para novas datas** (`/conta/viagens/[id]/copiar`): até 8 datas, nos próximos 60 dias, ajuste opcional de vagas/valor por data, botão "sugerir próximas 4 semanas" e confirmação obrigatória. Cada data é uma **viagem independente** (id, vagas, reservas e cancelamento próprios; `copied_from` só registra a origem). Tudo ou nada (função `copy_trip`, SECURITY INVOKER: verificação, teto de preço e rota ativa valem para cada cópia). Nada é gerado "para sempre"
+- [x] Nova regra: o motorista não publica duas viagens com menos de 2 h de diferença (`overlapping_trip`) — vale também para cópias
+- [x] **Ida e volta** (`/caronas/ida-e-volta`): duas listas (ida e volta) na mesma tela; cada trecho é reserva própria. Logado, mostra "você tem reserva" por viagem e o resumo ("Ida confirmada · volta sem reserva"). Aviso fixo: nunca reservamos nem cobramos a volta automaticamente
+- [x] **Interesse**: busca sem resultado (com sentido escolhido) oferece "Registrar interesse" por sentido/data/faixa de horário (`/conta/interesses`); claramente não é reserva; nome e telefone nunca ficam públicos (tabela privada por RLS); até 20 ativos, data até 90 dias
+- [x] **Lista de espera**: viagem lotada → entrar/sair (`join_waitlist`/`leave_waitlist`; só quem poderia reservar; até 30). Mostra a posição; o motorista vê só o total. Quando uma vaga abre, até 10 da fila recebem aviso; **a vaga só é confirmada pelo fluxo normal** (solicitar → aprovar → pagar; quem pedir primeiro leva). Ao solicitar, a pessoa sai da fila
+- [x] **Avisos no app** (`/conta/avisos` + contador no cabeçalho): solicitação recebida/aprovada/recusada, reserva confirmada/cancelada, solicitação expirada, vaga liberada. Criados por trigger no banco; o cliente só lê e marca como lido
+- [x] **Registro de buscas** (`search_events`): sentido, data e nº de resultados, **sem usuário**; só o servidor grava e só o admin/serviço lê. Alimenta as métricas da etapa 7
+- Testes: +56 verificações de banco (`06_stage6.sql`), +9 unitários (rotina, ida/volta, cópia, fuso), +4 e2e. Suíte total: banco 267 verificações, unitários 60, e2e 22.

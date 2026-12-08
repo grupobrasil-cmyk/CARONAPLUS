@@ -11,7 +11,11 @@ import { Flash } from "@/components/Flash";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIVE_BOOKING, bookingErrorMessage } from "@/lib/domain/booking";
 import { requestBooking } from "@/lib/bookings/actions";
+import { joinWaitlist, leaveWaitlist } from "@/lib/phase2/actions";
 import type { PublicTrip } from "@/lib/trips";
+import { tripErrorMessage } from "@/lib/domain/trip-errors";
+
+const tripErrorOrBooking = (raw: string) => (tripErrorMessage(raw) !== tripErrorMessage("x") ? tripErrorMessage(raw) : bookingErrorMessage(raw));
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +43,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/v/[
 
   return (
     <div className="space-y-5 pt-2">
-      <Flash error={typeof sp.erro === "string" ? bookingErrorMessage(sp.erro) : undefined} />
+      <Flash ok={sp.ok === "espera" ? "Você entrou na lista de espera. Avisaremos se uma vaga abrir — isto não é uma reserva." : sp.ok === "saiu" ? "Você saiu da lista de espera." : undefined} error={typeof sp.erro === "string" ? tripErrorOrBooking(sp.erro) : undefined} />
       <header className="space-y-1">
         {t.is_demo && <p className="text-xs font-semibold text-warn-fg">Oferta de demonstração</p>}
         <h1 className="text-2xl font-bold">{t.origin} → {t.destination}</h1>
@@ -109,7 +113,21 @@ async function bookingPanel(t: PublicTrip) {
   if (!profile?.invite_redeemed_at) return box(<><p className="text-sm">O piloto é por convite.</p><Link href="/convite" className="btn btn-primary w-full">Inserir convite</Link></>);
   if (!ver) return box(<><p className="text-sm">Para solicitar vaga você precisa ter a identidade verificada.</p><Link href="/conta/verificacoes" className="btn btn-primary w-full">Verificar identidade</Link></>);
   if (t.women_only && profile.gender !== "feminino") return <p className="card text-sm" role="status">Esta viagem é somente para mulheres.</p>;
-  if (t.seats_available <= 0) return <p className="btn w-full opacity-70" role="status">Sem vagas no momento</p>;
+  if (t.seats_available <= 0) {
+    const { data: pos } = await supabase.rpc("waitlist_position", { p_trip: t.id });
+    if (typeof pos === "number") {
+      return box(<>
+        <p className="text-sm font-semibold" role="status">Você está na lista de espera (posição {pos}).</p>
+        <p className="text-xs text-muted">Se uma vaga abrir, avisaremos no app. A vaga só é sua depois que você solicitar e o motorista aprovar — quem pedir primeiro leva.</p>
+        <form action={leaveWaitlist}><input type="hidden" name="trip_id" value={t.id} /><button className="btn w-full">Sair da lista de espera</button></form>
+      </>);
+    }
+    return box(<>
+      <p className="text-sm" role="status">Sem vagas no momento.</p>
+      <form action={joinWaitlist}><input type="hidden" name="trip_id" value={t.id} /><button className="btn btn-primary w-full">Entrar na lista de espera</button></form>
+      <p className="text-xs text-muted">Lista de espera não é reserva: só avisamos se uma vaga abrir.</p>
+    </>);
+  }
   return (
     <form action={requestBooking} className="card space-y-3">
       <input type="hidden" name="trip_id" value={t.id} />

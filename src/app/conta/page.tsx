@@ -44,6 +44,9 @@ export default async function ContaPage({ searchParams }: PageProps<"/conta">) {
         <Link href="/viagens/nova" className="btn">Oferecer carona</Link>
         <Link href="/conta/viagens" className="btn">Minhas viagens</Link>
         <Link href="/conta/reservas" className="btn">Minhas reservas</Link>
+        <Link href="/conta/rotina" className="btn">Minha rotina</Link>
+        <Link href="/conta/interesses" className="btn">Meus interesses e lista de espera</Link>
+        <Link href="/conta/avisos" className="btn">Avisos</Link>
         <Link href="/caronas" className="btn">Buscar caronas</Link>
         {profile.role === "admin" && <Link href="/admin" className="btn btn-primary">Painel administrativo</Link>}
       </nav>

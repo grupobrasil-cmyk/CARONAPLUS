@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/lib/auth";
 import { isUuid } from "@/lib/trips";
@@ -39,6 +40,7 @@ export default async function GerenciarViagem({ params, searchParams }: PageProp
   const { data: contacts } = inProgress ? await supabase.from("emergency_contacts").select("id, name, phone").eq("user_id", user.id) : { data: [] as { id: string; name: string; phone: string }[] };
   const self = `/conta/viagens/${id}`;
   const canCancel = ["draft", "published"].includes(trip.status);
+  const waiting = trip.status === "published" ? ((await supabase.rpc("trip_waitlist_count", { p_trip: id })).data as number | null) ?? 0 : 0;
 
   // Telefone só vem do banco quando as duas partes autorizaram.
   const phones = new Map<string, string | null>();
@@ -53,6 +55,9 @@ export default async function GerenciarViagem({ params, searchParams }: PageProp
         <h1 className="text-2xl font-bold">{route?.origin} → {route?.destination}</h1>
         <p className="text-muted">{formatTripWhen(trip.departs_at)} · {formatBRL(trip.price_cents)} por pessoa · {trip.status}</p>
       </header>
+
+      {waiting > 0 && <p className="card text-sm" role="status">{waiting} pessoa(s) na lista de espera desta viagem. Se uma reserva cair, elas serão avisadas.</p>}
+      {trip.status !== "draft" && <Link href={`/conta/viagens/${id}/copiar`} className="btn w-full">Copiar para novas datas</Link>}
 
       {(canStart || inProgress) && (
         <section className="card space-y-3" aria-labelledby="ciclo">

@@ -36,6 +36,7 @@ export function tripDbErrorMessage(message: string): string {
     vehicle_not_owned: "Veículo inválido.",
     women_only_requires_woman_driver: "Viagens só para mulheres exigem motorista mulher (veja seu perfil).",
     has_active_bookings: "Há solicitações ou reservas ativas. Resolva-as antes.",
+    overlapping_trip: "Você já tem outra viagem publicada num horário muito próximo (menos de 2 h de diferença).",
     seats_below_booked: "Há mais vagas reservadas do que o novo total.",
   };
   const key = Object.keys(map).find((k) => message.includes(k));

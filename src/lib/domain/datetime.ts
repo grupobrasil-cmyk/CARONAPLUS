@@ -24,3 +24,22 @@ export function minLocalInput(now = new Date(), marginMinutes = 60): string {
   const p = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(t);
   return p.replace(" ", "T");
 }
+
+/** ISO UTC → "2026-12-14T06:30" (valor de input datetime-local no horário de Tocantins). */
+export function toLocalInput(iso: string): string {
+  const p = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
+  return p.replace(" ", "T");
+}
+
+/** Dia da semana (0 = domingo) e minutos desde 00:00 de um instante, no fuso de Tocantins. */
+export function localWeekdayMinutes(iso: string): { weekday: number; minutes: number } {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((x) => x.type === t)?.value ?? "";
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  return { weekday, minutes: (parseInt(get("hour"), 10) % 24) * 60 + parseInt(get("minute"), 10) };
+}
+
+/** Data (AAAA-MM-DD) de um instante no fuso de Tocantins. */
+export function localDate(iso: string): string {
+  return toLocalInput(iso).slice(0, 10);
+}

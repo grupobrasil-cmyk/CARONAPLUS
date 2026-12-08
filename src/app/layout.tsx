@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import "./globals.css";
 import { RegisterSW } from "@/components/RegisterSW";
+import { BellLink } from "@/components/BellLink";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], weight: ["400", "600", "700", "800", "900"] });
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/" aria-label="carona+ — página inicial"><Logo size={34} /></Link>
           <nav aria-label="Principal" className="flex gap-4 text-sm font-bold">
             <Link href="/caronas" className="py-3 hover:underline">Caronas</Link>
+            <BellLink />
             <Link href="/conta" className="py-3 hover:underline">Minha conta</Link>
           </nav>
         </header>

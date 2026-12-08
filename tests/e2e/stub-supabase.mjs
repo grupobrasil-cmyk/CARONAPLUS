@@ -11,7 +11,10 @@ const trip = () => ({
   vehicle_verified: false, vehicle_brand: "Fiat", vehicle_model: "Argo", vehicle_color: "Prata", driver_rating_avg: 4.8,
   driver_rating_count: 12, driver_trips_completed: 20, driver_member_since: "2026-01-10T00:00:00+00:00",
 });
-const routes = [{ id: ROUTE_ID, origin: "Itacajá", destination: "Palmas", active: true }];
+const BACK_ROUTE_ID = "33333333-3333-4333-8333-333333333333";
+const BACK_TRIP_ID = "44444444-4444-4444-8444-444444444444";
+const backTrip = () => ({ ...trip(), id: BACK_TRIP_ID, route_id: BACK_ROUTE_ID, origin: "Palmas", destination: "Itacajá", departs_at: "2099-12-16T20:00:00+00:00" });
+const routes = [{ id: ROUTE_ID, origin: "Itacajá", destination: "Palmas", active: true }, { id: BACK_ROUTE_ID, origin: "Palmas", destination: "Itacajá", active: true }];
 
 const cors = {
   "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,OPTIONS",
@@ -40,11 +43,15 @@ http.createServer((req, res) => {
   const respond = (rows) => (wantsObject ? (rows.length === 1 ? send(200, rows[0]) : send(406, { code: "PGRST116", message: "no rows" })) : send(200, rows));
 
   if (url.pathname === "/rest/v1/public_trips") {
-    let rows = [trip()];
+    let rows = [trip(), backTrip()];
     const id = url.searchParams.get("id"); if (id) rows = rows.filter((r) => `eq.${r.id}` === id);
     const w = url.searchParams.get("women_only"); if (w === "eq.true") rows = rows.filter((r) => r.women_only);
     const rid = url.searchParams.get("route_id"); if (rid) rows = rows.filter((r) => `eq.${r.route_id}` === rid);
     return respond(rows);
+  }
+  if (url.pathname === "/rest/v1/search_events" && req.method === "POST") {
+    let raw = ""; req.on("data", (c) => (raw += c));
+    return req.on("end", () => { state.calls.push({ fn: "search_events", args: JSON.parse(raw || "{}") }); res.writeHead(201, cors); res.end(); });
   }
   if (url.pathname === "/rest/v1/routes") return respond(routes);
   if (url.pathname === "/rest/v1/payments") return respond([]);

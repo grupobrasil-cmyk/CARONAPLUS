@@ -40,7 +40,7 @@ export default async function MinhasViagens({ searchParams }: PageProps<"/conta/
   return (
     <div className="space-y-5 pt-2">
       <h1 className="text-2xl font-bold">Minhas viagens</h1>
-      <Flash ok={sp.nova ? "Carona publicada! Compartilhe o link no WhatsApp para encher as vagas." : sp.ok ? "Atualizado." : undefined} error={erro} />
+      <Flash ok={sp.nova ? "Carona publicada! Compartilhe o link no WhatsApp para encher as vagas." : sp.ok === "copiadas" ? "Cópias publicadas. Cada data é uma viagem independente." : sp.ok ? "Atualizado." : undefined} error={erro} />
       <Link href="/viagens/nova" className="btn btn-primary w-full">Oferecer nova carona</Link>
       {(trips ?? []).length === 0 && <p className="text-sm text-muted">Você ainda não publicou caronas.</p>}
       {(trips ?? []).map((t) => {

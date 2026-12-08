@@ -39,4 +39,8 @@ Colunas novas: `profiles.pix_key(_type)` (privada), `trips.started_at/completed_
 - Storage `documents` privado: upload só na pasta `{uid}/`, leitura só admin.
 
 ## Testes
-`npm run test:db` sobe um Postgres temporário com stub do schema `auth/storage` do Supabase, aplica as migrations e roda `supabase/tests/rls/*.sql` (≈90 verificações).
+`npm run test:db` sobe um Postgres temporário com stub do schema `auth/storage` do Supabase, aplica as migrations e roda `supabase/tests/rls/*.sql` (267 verificações).
+
+## Etapa 6 — Fase 2
+Tabelas novas: `search_events` (sentido, data, resultados; sem usuário; RLS sem políticas → só service_role), `notifications` (por usuário; cliente lê e altera só `read_at`; criação só por função/trigger). Ajustes: `routines` (checks de faixa/dias/pontos/volta, limite de 5, RLS própria com `has_access`), `interests` (data entre hoje e +90 dias, limite de 20 ativos, sem `is_demo` pelo cliente), `waitlist` (insert direto revogado; entrada só por `join_waitlist`).
+Funções: `join_waitlist`, `leave_waitlist`, `waitlist_position`, `trip_waitlist_count` (só o motorista), `copy_trip(source, items)` (SECURITY INVOKER, tudo ou nada, 1–8 datas, ≤ 60 dias), `notify` (interna), trigger `bookings_notify` (avisos de reserva + vaga liberada para a fila). Regra nova em `trips_validate`: `overlapping_trip` (±2 h para o mesmo motorista ao publicar).
